@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cinema SQL</title>
+  <style>
+    :root {
+      --bg: #12141a;
+      --panel: #1c1f28;
+      --text: #e8e6e1;
+      --muted: #9a958c;
+      --accent: #c45c26;
+      --line: #2e3340;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Tahoma, sans-serif;
+      background:
+        radial-gradient(ellipse at top, #2a1f18 0%, transparent 55%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2.5rem 1.25rem 3rem;
+    }
+    h1 {
+      font-size: 1.75rem;
+      margin: 0 0 0.35rem;
+      letter-spacing: 0.02em;
+    }
+    .lead {
+      color: var(--muted);
+      margin: 0 0 1.75rem;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .buttons a {
+      display: inline-block;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--panel);
+      border: 1px solid var(--line);
+      padding: 0.7rem 1rem;
+      border-radius: 6px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .buttons a:hover,
+    .buttons a.active {
+      border-color: var(--accent);
+      background: #262018;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .panel h2 {
+      margin: 0 0 0.75rem;
+      font-size: 1.15rem;
+    }
+    pre {
+      background: #0d0f14;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 0.9rem 1rem;
+      overflow-x: auto;
+      color: #d7cbb8;
+      font-size: 0.9rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 0.55rem 0.65rem;
+      border-bottom: 1px solid var(--line);
+    }
+    th { color: var(--muted); font-weight: 600; }
+    .error { color: #e07070; }
+    .empty { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Cinema SQL</h1>
+    <p class="lead">Click a button to run the matching SQL query against <code>database.sql</code>.</p>
+
+    <div class="buttons">
+      {% for key, query in queries.items %}
+        <a href="{% url 'run_query' key %}" class="{% if active_key == key %}active{% endif %}">
+          {{ query.title }}
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if result %}
+      <section class="panel">
+        <h2>{{ result.title }}</h2>
+        <pre>{{ result.sql }}</pre>
+
+        {% if result.error %}
+          <p class="error">{{ result.error }}</p>
+        {% elif result.rows %}
+          <table>
+            <thead>
+              <tr>
+                {% for col in result.columns %}
+                  <th>{{ col }}</th>
+                {% endfor %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in result.rows %}
+                <tr>
+                  {% for cell in row %}
+                    <td>{{ cell }}</td>
+                  {% endfor %}
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        {% else %}
+          <p class="empty">No rows returned.</p>
+        {% endif %}
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>
